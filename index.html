@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bangladesh Fourier Epicycle Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#006A4E;--dg:#004D3A;--r:#F42A41;--bg:#F5FAF7;--lg:#EAF5EF;--ink:#102A24;--mu:#64748B;--line:#DCEAE1;--font:Inter,'Hind Siliguri',system-ui,sans-serif;--pad:clamp(12px,2.4vw,32px)}
+:root:lang(bn){--font:'Hind Siliguri',Inter,'Noto Sans Bengali',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 var(--font)}
+header{background:var(--dg);color:#fff;border-bottom:4px solid var(--r)}
+.wrap{max-width:1600px;margin:auto;padding:22px var(--pad);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+h1{font-size:clamp(2.1rem,4.4vw,3.4rem);line-height:1.15}h1 small{display:block;font-size:clamp(1.1rem,2vw,1.5rem);font-weight:600}header p{color:#cfe6dc}
+.lang{display:flex;gap:4px;background:#ffffff18;border-radius:10px;padding:4px}.lang button{border:0;background:none;color:#fff}.lang button[aria-pressed=true]{background:#fff;color:var(--dg)}.lang button[aria-pressed=false]:hover{background:#ffffff30}
+main{max-width:1600px;margin:auto;padding:var(--pad);display:grid;gap:22px}
+.two,.studio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.studio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 2px 10px #004d3a0d;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+h2{font-size:1.35rem;color:var(--dg);line-height:1.4}.studio h2{margin-bottom:12px;border-bottom:2px solid var(--lg);padding-bottom:8px}
+canvas{display:block;width:100%;height:clamp(420px,68vh,760px);border-radius:8px;background:#fcfefd;border:1px solid var(--line)}
+.note{color:var(--mu);margin-top:8px;min-height:1.6em}
+.field{margin-bottom:14px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600}
+output{color:var(--g);font-weight:700}
+input[type=text]{width:5.5em;text-align:right;font:700 1.1rem var(--font);color:var(--g);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+input[type=range]{width:100%;accent-color:var(--g);height:36px;cursor:pointer}
+button{font:600 .95rem var(--font);min-height:42px;padding:7px 18px;border-radius:8px;border:1px solid var(--g);background:#fff;color:var(--g);cursor:pointer;transition:background .15s,transform .1s}
+button:hover{background:var(--lg)}button:active{transform:scale(.97)}button.primary{background:var(--g);color:#fff}button.primary:hover{background:var(--dg)}
+.fs{white-space:nowrap}.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.stats>div{background:#fff;border:1px solid var(--line);border-top:3px solid var(--g);border-radius:10px;padding:14px 18px}
+dt{color:var(--mu);font-size:.9rem}dd{font-weight:700;font-size:clamp(1.6rem,2.6vw,2.3rem);color:var(--dg)}
+.bar{height:5px;background:var(--lg);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--r)}
+.math>h2{font-size:1.6rem}.group{margin-top:22px}.group h3{color:var(--g);font-size:1.25rem}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:10px}
+article{background:var(--lg);border-radius:10px;padding:20px;min-width:0}h4{color:var(--dg);font-size:1.1rem}
+math{display:block math;overflow-x:auto;overflow-y:hidden;margin:12px 0;padding:16px 4px;background:#fff;border-radius:8px;font-size:1.4rem}
+.fs,#full,#exitBoth{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0}
+button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;flex-shrink:0}
+#exitBoth{display:none}
+.card:fullscreen{display:flex;flex-direction:column;overflow:auto;border:0;border-radius:0;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom))}
+.card:fullscreen canvas{flex:1 1 0;height:auto;min-height:180px}
+#two:fullscreen{background:var(--bg);padding:12px;gap:12px;overflow:auto;grid-template-rows:auto minmax(0,1fr)}
+#two:fullscreen #exitBoth{display:inline-flex;grid-column:1/-1;justify-self:end;background:var(--g);color:#fff}
+#two:fullscreen .card{display:flex;flex-direction:column;min-height:0;padding:12px}
+#two:fullscreen canvas{flex:1 1 0;height:auto;min-height:180px}
+#two:fullscreen .foot{height:4.6em;overflow:auto;flex-shrink:0;font-size:.85rem}
+@media(max-width:860px){#two:fullscreen{grid-template-rows:auto;grid-auto-rows:auto}#two:fullscreen canvas{flex:none;height:max(220px,calc(50vh - 150px))}}
+[hidden]{display:none!important}
+@media(max-width:1100px){.studio,.pair{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}canvas{height:clamp(320px,105vw,620px)}}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}math{font-size:1.1rem}.card{padding:12px}}
+</style></head><body>
+<header><div class="wrap"><div><h1><span data-i="country"></span><small data-i="studio"></small></h1><p data-i="sub"></p></div>
+<div class="lang" role="group" data-a="langs"><button lang="bn" data-l="bn">বাংলা</button><button lang="en" data-l="en">English</button></div></div></header>
+<main>
+<div class="two" id="two"><button id="exitBoth" type="button"></button>
+<section class="card"><div class="head"><h2 data-i="live"></h2><button class="fs" id="fa" type="button"></button></div><canvas id="anim" data-a="animA" role="img"></canvas><div class="foot"><p class="note" id="showing"></p><p class="note" id="info"></p></div></section>
+<section class="card"><div class="head"><h2 data-i="recon"></h2><button class="fs" id="fm" type="button"></button></div><canvas id="map" data-a="mapA" role="img"></canvas><div class="foot"><p class="note" id="harm"></p></div></section>
+</div>
+<div class="studio"><section class="card"><h2 data-i="gF"></h2><div class="field" data-t="lNT"><div class="row"><span data-i="lN"></span><input type="text" inputmode="numeric" maxlength="4" id="NI" data-a="lN"></div><input type="range" id="N" min="2" max="2501" value="1501" data-a="lN"></div><div class="field" data-t="lVT"><div class="row"><span data-i="lV"></span><input type="text" inputmode="numeric" maxlength="4" id="VI" data-a="lV"></div><input type="range" id="V" min="2" max="250" value="95" data-a="lV"></div></section><section class="card"><h2 data-i="gA"></h2><div class="buttons"><button class="primary" id="play" data-t="playT"></button><button id="reset" data-i="reset" data-t="resetT"></button><button id="full" type="button"></button></div><div class="field" data-t="lST"><div class="row"><span data-i="lS"></span><output id="oS"></output></div><input type="range" id="S" min="0.2" max="3" step="0.1" value="1" data-a="lS"></div></section><section class="card"><h2 data-i="gV"></h2><div class="field" data-t="lZT"><div class="row"><span data-i="lZ"></span><output id="oZ"></output></div><input type="range" id="Z" min="50" max="800" step="10" value="100" data-a="lZ"></div><div class="field" data-t="lMT"><div class="row"><span data-i="lM"></span><output id="oMZ"></output></div><input type="range" id="MZ" min="50" max="300" step="10" value="100" data-a="lM"></div><div class="field" data-t="lWT"><div class="row"><span data-i="lW"></span><output id="oW"></output></div><input type="range" id="W" min="0.5" max="5" step="0.1" value="1.2" data-a="lW"></div></section></div>
+<dl class="stats" id="stats"></dl>
+<section class="card math"><h2 data-i="mathT"></h2><p data-i="mathP"></p><div class="group"><h3 data-i="theory"></h3><p data-i="theoryP"></p><div class="pair"><article><h4 data-i="aT"></h4><math display="block"><mi>f</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mo>−</mo><mi>∞</mi></mrow><mi>∞</mi></munderover><msub><mi>c</mi><mi>n</mi></msub><msup><mi>e</mi><mrow><mi>i</mi><mi>n</mi><msub><mi>ω</mi><mn>0</mn></msub><mi>t</mi></mrow></msup></math><p data-i="aP"></p></article><article><h4 data-i="bT"></h4><math display="block"><msub><mi>c</mi><mi>n</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>T</mi></mfrac><msubsup><mo>∫</mo><mn>0</mn><mi>T</mi></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><mi>n</mi><msub><mi>ω</mi><mn>0</mn></msub><mi>t</mi></mrow></msup><mi>d</mi><mi>t</mi></math><p data-i="bP"></p></article></div></div><div class="group"><h3 data-i="numeric"></h3><p data-i="numericP"></p><div class="pair"><article><h4 data-i="cT"></h4><math display="block"><msub><mi>c</mi><mi>n</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>M</mi><mo>−</mo><mn>1</mn></mrow></munderover><msub><mi>z</mi><mi>k</mi></msub><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><mn>2</mn><mi>π</mi><mi>n</mi><mi>k</mi><mo>/</mo><mi>M</mi></mrow></msup></math><p data-i="cP"></p></article><article><h4 data-i="dT"></h4><math display="block"><mi>z</mi><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>n</mi><mo>∈</mo><msub><mi>S</mi><mi>N</mi></msub></mrow></munder><msub><mi>c</mi><mi>n</mi></msub><msup><mi>e</mi><mrow><mi>i</mi><mi>n</mi><mi>θ</mi></mrow></msup></math><p data-i="dP"></p></article></div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),MAP="bd_map.png",TAU=2*Math.PI;
+const COL=['#006A4E','#2563EB','#9333EA','#EA580C','#0D9488','#F42A41','#A16207','#DB2777','#0369A1','#4D7C0F','#4338CA','#9F1239'];
+const ac=$('anim').getContext('2d'),mc=$('map').getContext('2d');
+let epi=[],M=0,path=new Float32Array(0),steps=2600,t=0,playing=true,last=0,box,rings=[],loaded='loading',proc='waiting',problem='';
+function normalizeAndResample(raw,samples){
+  let mx=0,my=0;raw.forEach(p=>{mx+=p.x;my+=p.y});mx/=raw.length;my/=raw.length;
+  let a0=Infinity,a1=-Infinity,b0=Infinity,b1=-Infinity;
+  const c=raw.map(p=>{const x=p.x-mx,y=p.y-my;a0=Math.min(a0,x);a1=Math.max(a1,x);b0=Math.min(b0,y);b1=Math.max(b1,y);return{x,y}});
+  const s=Math.max(a1-a0,b1-b0)||1,n=c.map(p=>({x:p.x/s,y:p.y/s})),cum=[0];
+  for(let i=1;i<=n.length;i++){const a=n[i-1],b=n[i%n.length];cum.push(cum[i-1]+Math.hypot(b.x-a.x,b.y-a.y))}
+  const out=[],total=cum[cum.length-1];let j=0;
+  for(let k=0;k<samples;k++){
+    const d=k/samples*total;while(j<cum.length-2&&cum[j+1]<d)j++;
+    const u=(d-cum[j])/(cum[j+1]-cum[j]||1e-9),a=n[j],b=n[(j+1)%n.length];
+    out.push({x:a.x+u*(b.x-a.x),y:a.y+u*(b.y-a.y)});
+  }
+  return out;
+}
+function extractContourFromImage(img){
+  const off=document.createElement('canvas'),r=Math.min(420/img.width,420/img.height,1);
+  const w=off.width=Math.round(img.width*r),h=off.height=Math.round(img.height*r),o=off.getContext('2d');
+  o.drawImage(img,0,0,w,h);const d=o.getImageData(0,0,w,h).data,grid=new Uint8Array(w*h);
+  for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){const i=(y*w+x)*4;if(d[i+3]>128&&.299*d[i]+.587*d[i+1]+.114*d[i+2]<75)grid[y*w+x]=1}
+  const D=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]],seen=new Uint8Array(w*h);let best=[];
+  for(let i=0;i<w*h;i++){
+    if(!grid[i]||seen[i])continue;
+    const comp=[],q=[i];seen[i]=1;
+    while(q.length){const c=q.pop();comp.push(c);const x=c%w,y=c/w|0;
+      for(const[dx,dy]of D){const a=x+dx,b=y+dy,n=b*w+a;if(a>=0&&a<w&&b>=0&&b<h&&grid[n]&&!seen[n]){seen[n]=1;q.push(n)}}}
+    if(comp.length>best.length)best=comp;
+  }
+  if(best.length<50)return null;
+  const mask=new Uint8Array(w*h);let start=best[0];
+  for(const i of best){mask[i]=1;if(i<start)start=i}
+  const sx=start%w,sy=start/w|0,edge=[];let x=sx,y=sy,back=4;
+  for(let s=0;s<w*h*2;s++){
+    edge.push({x,y});let found=false;
+    for(let k=0;k<8;k++){const q=(back+1+k)%8,a=x+D[q][0],b=y+D[q][1];
+      if(a>=0&&a<w&&b>=0&&b<h&&mask[b*w+a]){x=a;y=b;back=(q+4)%8;found=true;break}}
+    if(!found||(x===sx&&y===sy&&edge.length>20))break;
+  }
+  return normalizeAndResample(edge,2600);
+}
+function computeDFT(pts,max=1250){
+  const m=pts.length,list=[];
+  for(let n=-max;n<=max;n++){
+    let re=0,im=0;const st=TAU*n/m;
+    for(let k=0;k<m;k++){const c=Math.cos(st*k),s=Math.sin(st*k);re+=pts[k].x*c+pts[k].y*s;im+=pts[k].y*c-pts[k].x*s}
+    re/=m;im/=m;list.push({freq:n,re,im,amp:Math.hypot(re,im)});
+  }
+  return list.filter(e=>e.freq===0).concat(list.filter(e=>e.freq!==0).sort((a,b)=>b.amp-a.amp));
+}
+const total=()=>Math.min(+$('N').value,epi.length),shown=()=>Math.min(+$('V').value,total());
+let ebox;
+function grow(x,y,r){ebox[0]=Math.min(ebox[0],x-r);ebox[1]=Math.max(ebox[1],x+r);ebox[2]=Math.min(ebox[2],y-r);ebox[3]=Math.max(ebox[3],y+r)}
+function rebuild(){
+  const n=total();path=new Float32Array((steps+1)*2);ebox=[Infinity,-Infinity,Infinity,-Infinity];
+  for(let s=0;s<=steps;s++){let x=0,y=0;const th=TAU*s/steps;
+    for(let i=0;i<n;i++){const e=epi[i],c=Math.cos(e.freq*th),q=Math.sin(e.freq*th);if(i<250)grow(x,y,e.amp);x+=e.re*c-e.im*q;y+=e.re*q+e.im*c}
+    path[2*s]=x;path[2*s+1]=y;grow(x,y,0)}
+  box=[Infinity,-Infinity,Infinity,-Infinity];
+  for(let i=0;i<path.length;i+=2){box[0]=Math.min(box[0],path[i]);box[1]=Math.max(box[1],path[i]);box[2]=Math.min(box[2],path[i+1]);box[3]=Math.max(box[3],path[i+1])}
+  t=0;drawMap();
+}
+function view(g,fill,box){
+  const c=g.canvas,d=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;
+  if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}
+  g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+  const k=box?fill*Math.min(W/(box[1]-box[0]),H/(box[3]-box[2])):1;
+  return{k,ox:W/2-(box?k*(box[0]+box[1])/2:0),oy:H/2-(box?k*(box[2]+box[3])/2:0),W,H};
+}
+function trace(g,v,end){g.beginPath();for(let s=0;s<=end;s++)g[s?'lineTo':'moveTo'](v.ox+v.k*path[2*s],v.oy+v.k*path[2*s+1])}
+function drawMap(){
+  if(!box)return;const v=view(mc,.9*$('MZ').value/100,box);trace(mc,v,steps);mc.closePath();
+  mc.fillStyle='#006A4E';mc.fill();mc.strokeStyle='#F42A41';mc.lineWidth=2;mc.lineJoin='round';mc.stroke();
+}
+function drawAnim(){
+  const z=$('Z').value/100,v=view(ac,.94*z,ebox),g=ac,W=+$('W').value;
+  g.strokeStyle='#E3EFE8';g.lineWidth=1;g.beginPath();
+  for(let x=v.W/2%40;x<v.W;x+=40){g.moveTo(x,0);g.lineTo(x,v.H)}
+  for(let y=v.H/2%40;y<v.H;y+=40){g.moveTo(0,y);g.lineTo(v.W,y)}g.stroke();
+  if(!box)return;
+  const n=total(),m=shown(),th=t*TAU;
+  if(z!==1){let px=0,py=0;for(let i=0;i<n;i++){const e=epi[i],c=Math.cos(e.freq*th),q=Math.sin(e.freq*th);px+=e.re*c-e.im*q;py+=e.re*q+e.im*c}
+    const f=z>1?1-1/z:0,k=v.k;v.ox-=k*f*(px-(ebox[0]+ebox[1])/2);v.oy-=k*f*(py-(ebox[2]+ebox[3])/2)}
+  let x=v.ox,y=v.oy;rings.length=m*3;
+  g.lineWidth=W;const arm=new Path2D();arm.moveTo(x,y);
+  for(let i=0;i<n;i++){
+    const e=epi[i],c=Math.cos(e.freq*th),s=Math.sin(e.freq*th);
+    if(i<m){const R=e.amp*v.k;rings[3*i]=x;rings[3*i+1]=y;rings[3*i+2]=R;g.strokeStyle=COL[i%COL.length];g.beginPath();g.arc(x,y,R,0,TAU);g.stroke()}
+    x+=v.k*(e.re*c-e.im*s);y+=v.k*(e.re*s+e.im*c);
+    if(i<m)arm.lineTo(x,y);
+  }
+  g.strokeStyle='#004D3A';g.lineWidth=W+.3;g.stroke(arm);
+  trace(g,v,Math.floor(t*steps));g.lineTo(x,y);g.strokeStyle='#C2185B';g.lineWidth=3;g.lineJoin='round';g.stroke();
+  g.fillStyle='#F42A4133';g.beginPath();g.arc(x,y,15,0,TAU);g.fill();g.fillStyle='#F42A41';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,7,0,TAU);g.fill();g.stroke();
+}
+$('stats').innerHTML='<div><dt></dt><dd>–</dd></div>'.repeat(5);
+$('stats').children[2].insertAdjacentHTML('beforeend','<div class="bar"><i id="bar"></i></div>');
+const dd=$('stats').querySelectorAll('dd');
+const put=(el,s)=>{if(el.textContent!==s)el.textContent=s};
+function ui(){
+  const n=total(),m=shown(),S=num((+$('S').value).toFixed(1))+(lang==='bn'?'×':'x');
+  for(const i of['N','V'])if(document.activeElement!==$(i+'I'))$(i+'I').value=num($(i).value);
+  $('bar').style.width=t*100+'%';
+  put($('oZ'),num($('Z').value)+'%');put($('oW'),num((+$('W').value).toFixed(1))+(lang==='bn'?' পিক্সেল':' px'));put($('oMZ'),num($('MZ').value)+'%');put($('oS'),S);
+  put($('showing'),L[lang].showing(num(m),num(n)));put($('harm'),problem?tr(problem):n?L[lang].harm(num(n)):'');
+  [num(n),num(m),num((t*100).toFixed(1))+'%',S,num(M)].forEach((v,i)=>put(dd[i],v));
+}
+const L={bn:{title:'বাংলাদেশ ফুরিয়ার এপিসাইকেল স্টুডিও',country:'বাংলাদেশ',studio:'ফুরিয়ার এপিসাইকেল স্টুডিও',sub:'ফুরিয়ার বিশ্লেষণের গণিতে বাংলাদেশের মানচিত্র পুনর্গঠন।',langs:'ভাষা নির্বাচন',
+live:'সরাসরি এপিসাইকেল অ্যানিমেশন',recon:'বাংলাদেশের পুনর্গঠিত মানচিত্র',animA:'ঘূর্ণায়মান ফুরিয়ার বৃত্ত',mapA:'বাংলাদেশের পুনর্গঠিত মানচিত্র',hint:'কোনো বৃত্তের কম্পাঙ্ক ও বিস্তার দেখতে তার ওপর পয়েন্টার রাখুন বা ট্যাপ করুন।',
+lN:'মোট ফুরিয়ার বৃত্ত',lV:'দৃশ্যমান এপিসাইকেল বৃত্ত',gF:'ফুরিয়ার সেটিংস',gA:'অ্যানিমেশন নিয়ন্ত্রণ',gV:'দৃশ্যের রূপ',fs:'পূর্ণ পর্দা',enter:'পূর্ণ পর্দায় যান',exit:'পূর্ণ পর্দা থেকে বের হোন',both:'দুটি প্যানেল পূর্ণ পর্দায়',fsT:'পূর্ণ পর্দা চালু বা বন্ধ করুন',lVT:'কয়টি বৃত্ত আঁকা হবে (২–২৫০); হিসাব বদলায় না',lST:'অ্যানিমেশনের গতি বদলান',playT:'অ্যানিমেশন চালান বা থামান',resetT:'আঁকা শুরু থেকে চালান',lS:'আঁকার গতি',lZ:'বৃত্তের জুম',lW:'রেখার পুরুত্ব',lM:'মানচিত্রের জুম',lNT:'২ থেকে ২৫০১ পর্যন্ত একটি পূর্ণসংখ্যা লিখুন',lZT:'এপিসাইকেল বড় বা ছোট করুন; ১০০%-এর বেশি হলে দৃশ্য কলম অনুসরণ করে',lWT:'বৃত্ত ও ভেক্টর রেখার পুরুত্ব বদলান',lMT:'পুনর্গঠিত মানচিত্র বড় বা ছোট করুন',play:'চালান',pause:'থামান',reset:'শুরু থেকে চালান',
+stats:['ব্যবহৃত মোট সহগ','দৃশ্যমান বৃত্ত','আঁকার অগ্রগতি','অ্যানিমেশনের গতি','নমুনা বিন্দু'],
+showing:(m,n)=>`${n}টির মধ্যে ১–${m} নম্বর বৃত্ত দেখানো হচ্ছে`,harm:n=>`${n}টি ফুরিয়ার সহগ দিয়ে তৈরি`,hit:(i,f,a)=>`বৃত্ত ${i}: কম্পাঙ্ক n = ${f}, বিস্তার ${a}`,
+loading:'লোড হচ্ছে',loaded:'লোড হয়েছে',waiting:'অপেক্ষমাণ',computing:'DFT গণনা চলছে',ready:'প্রস্তুত',stopped:'বন্ধ হয়েছে',blocked:'ব্রাউজার বাধা দিয়েছে',noshape:'গাঢ় আকৃতি পাওয়া যায়নি',missing:'bd_map.png পাওয়া যায়নি',
+blockedH:'সরাসরি খোলা পাতা থেকে ব্রাউজার ছবিটি পড়তে দেয় না। পাতাটি বন্ধ করে এই ফোল্ডারের start.bat (Windows) বা start.sh (Mac/Linux) চালান।',noshapeH:'bd_map.png লোড হয়েছে, কিন্তু কোনো গাঢ় আকৃতি পাওয়া যায়নি। সাদা বা স্বচ্ছ পটভূমিতে কালো মানচিত্র ব্যবহার করুন।',missingH:'bd_map.png লোড করা যায়নি। ফাইলটি index.html-এর একই ফোল্ডারে রাখুন, নাম bd_map.png.png নয় তা দেখুন, তারপর পাতাটি আবার লোড করুন।',
+mathT:'মানচিত্রের পেছনের গণিত',mathP:'প্রথম অংশটি অবিচ্ছিন্ন তত্ত্ব। দ্বিতীয় অংশটি এই পাতা সংখ্যাগতভাবে যা গণনা করে।',
+theory:'তাত্ত্বিক ভিত্তি',theoryP:'অবিচ্ছিন্ন পর্যায়বৃত্ত ফাংশনের ফুরিয়ার তত্ত্ব। এই পাতা নিচের যোগজ বা অসীম ধারা সরাসরি গণনা করে না।',numeric:'সংখ্যাগত বাস্তবায়ন',numericP:'সীমিত সংখ্যক নমুনা বিন্দু ও সহগ দিয়ে এই অ্যাপ্লিকেশনের প্রকৃত গণনা।',
+aT:'A. অবিচ্ছিন্ন ফুরিয়ার ধারা',aP:'যথেষ্ট সুশৃঙ্খল কোনো পর্যায়বৃত্ত ফাংশনকে ঘূর্ণায়মান জটিল উপাংশের যোগফল হিসেবে প্রকাশ করা যায়, যেখানে ω₀ = 2π/T।',
+bT:'B. ফুরিয়ার সহগ',bP:'প্রতিটি সহগ n কম্পাঙ্কের উপাংশটির প্রাথমিক দৈর্ঘ্য ও কোণ নির্ধারণ করে।',
+cT:'C. বিচ্ছিন্ন ফুরিয়ার রূপান্তর (DFT)',cP:'M = ২৬০০টি নমুনা কনট্যুর বিন্দু, zₖ = xₖ + iyₖ (পর্দার মতো y নিচের দিকে ধনাত্মক), k = নমুনা সূচক, n = −১২৫০ থেকে ১২৫০ পর্যন্ত কম্পাঙ্ক সূচক। এটি FFT নয়, সরাসরি যোগফলের মাধ্যমে গণনা করা হয়।',
+dT:'D. এপিসাইকেল পুনর্গঠন',dP:'θ = ω₀t-এর মান 0 থেকে 2π পর্যন্ত চলে। S<sub>N</sub>-এ আছে n = 0 এবং সবচেয়ে বড় বিস্তারের আরও N − 1টি কম্পাঙ্ক। প্রতিটি পদ একটি ঘূর্ণায়মান ভেক্টর। বৃত্ত ১ হলো n = 0: এটি ঘোরে না এবং সাধারণত এত ছোট যে দেখা যায় না।'},
+en:{title:'Bangladesh Fourier Epicycle Studio',country:'BANGLADESH',studio:'Fourier Epicycle Studio',sub:'Reconstructing Bangladesh through the mathematics of Fourier analysis.',langs:'Choose language',
+live:'Live epicycle animation',recon:'Bangladesh map reconstruction',animA:'Rotating Fourier circles',mapA:'Reconstructed map of Bangladesh',hint:'Point at or tap a circle to see its frequency and amplitude.',
+lN:'Total Fourier circles',lV:'Visible epicycle circles',gF:'Fourier settings',gA:'Animation controls',gV:'Visual appearance',fs:'Fullscreen',enter:'Enter Fullscreen',exit:'Exit Fullscreen',both:'Fullscreen Both Panels',fsT:'Enter or exit fullscreen',lVT:'How many circles are drawn (2–250); calculations are unchanged',lST:'Change the animation speed',playT:'Play or pause the animation',resetT:'Restart the drawing',lS:'Drawing speed',lZ:'Circle zoom',lW:'Line thickness',lM:'Map zoom',lNT:'Type a whole number from 2 to 2501',lZT:'Zoom the epicycles; above 100% the view follows the pen',lWT:'Change the thickness of circle and vector lines',lMT:'Zoom the reconstructed map',play:'Play',pause:'Pause',reset:'Reset animation',
+stats:['Total coefficients used','Visible circles','Drawing progress','Animation speed','Sampled points'],
+showing:(m,n)=>`Showing Circles 1–${m} of ${n}`,harm:n=>`Built from ${n} Fourier coefficients`,hit:(i,f,a)=>`Circle ${i}: frequency n = ${f}, amplitude ${a}`,
+loading:'Loading',loaded:'Loaded',waiting:'Waiting',computing:'Computing DFT',ready:'Ready',stopped:'Stopped',blocked:'Blocked by browser',noshape:'No dark silhouette found',missing:'bd_map.png not found',
+blockedH:'The browser will not read the image from a double-clicked page. Close it and run start.bat (Windows) or start.sh (Mac/Linux) in this folder.',noshapeH:'bd_map.png loaded, but no dark shape was found. Use a black map on a white or transparent background.',missingH:'Could not load bd_map.png. Put it in the same folder as index.html, check it is not named bd_map.png.png, then reload.',
+mathT:'The mathematics behind the map',mathP:'The first group is continuous theory. The second is what this page computes numerically.',
+theory:'Theoretical Foundation',theoryP:'Fourier theory for continuous periodic functions. This page does not evaluate the integral or infinite series below.',numeric:'Numerical Implementation',numericP:'The actual computation in this application, with finitely many samples and coefficients.',
+aT:'A. Continuous Fourier Series',aP:'A suitably well-behaved periodic function is a sum of complex rotating components, with ω₀ = 2π/T.',
+bT:'B. Fourier Coefficient',bP:'Each coefficient sets the starting length and angle of the component at frequency n.',
+cT:'C. Discrete Fourier Transform (DFT)',cP:'M = 2600 sampled contour points, zₖ = xₖ + iyₖ (y points down, as on screen), k = sample index, n = frequency index from −1250 to 1250. It is computed by direct summation, not an FFT.',
+dT:'D. Epicycle Reconstruction',dP:'θ = ω₀t runs from 0 to 2π. S<sub>N</sub> holds n = 0 plus the N − 1 other frequencies with the largest amplitudes. Each term is one rotating vector. Circle 1 is n = 0: it does not rotate and is usually too small to see.'}};
+let lang='bn',sel=-1;try{if(localStorage.getItem('lang')==='en')lang='en'}catch(e){}
+const tr=k=>L[lang][k]||'',num=v=>lang==='bn'?String(v).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):String(v);
+function hint(){$('info').textContent=sel<0||!epi[sel]?tr('hint'):L[lang].hit(num(sel+1),num(epi[sel].freq),num(epi[sel].amp.toFixed(5)))}
+function setLang(l){
+  document.activeElement.blur();lang=l;document.documentElement.lang=l;document.title=tr('title');try{localStorage.setItem('lang',l)}catch(e){}
+  document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=tr(e.dataset.i));
+  document.querySelectorAll('[data-a]').forEach(e=>e.setAttribute('aria-label',tr(e.dataset.a)));
+  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+  document.querySelectorAll('[data-t]').forEach(e=>e.title=tr(e.dataset.t));
+  $('stats').querySelectorAll('dt').forEach((e,i)=>e.textContent=L[l].stats[i]);
+  $('play').textContent=tr(playing?'pause':'play');syncFs();hint();ui();
+}
+function frame(now){
+  const dt=Math.min((now-last)/1000,.1);last=now;
+  if(playing&&box)t=(t+dt*$('S').value*60/550)%1;
+  drawAnim();ui();requestAnimationFrame(frame);
+}
+function load(src){
+  const img=new Image();loaded='loading';
+  const fail=(s,help)=>{loaded=s;proc='stopped';problem=help};
+  img.onload=()=>{
+    let pts;try{pts=extractContourFromImage(img)}catch(e){return fail('blocked','blockedH')}
+    if(!pts)return fail('noshape','noshapeH');
+    loaded='loaded';proc='computing';
+    setTimeout(()=>{M=pts.length;epi=computeDFT(pts);rebuild();proc='ready'},50);
+  };
+  img.onerror=()=>fail('missing','missingH');img.src=src;
+}
+let due=0;const later=f=>{cancelAnimationFrame(due);due=requestAnimationFrame(f)};
+for(const id of['N','V']){
+  const r=$(id),box=$(id+'I'),apply=()=>{if(id==='N'&&epi.length)later(rebuild)};
+  const typed=()=>{const a=box.value.trim().replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));return /^-?\d+$/.test(a)?+a:null};
+  const set=v=>{v=Math.min(+r.max,Math.max(+r.min,v));if(v!==+r.value){r.value=v;apply()}},show=()=>box.value=num(r.value);
+  r.oninput=()=>{show();apply()};
+  box.oninput=()=>{const v=typed();if(v>=+r.min&&v<=+r.max)set(v)};
+  box.onchange=box.onblur=()=>{const v=typed();if(v!==null)set(v);show()};
+  box.onkeydown=e=>{const d={Enter:0,ArrowUp:1,ArrowDown:-1}[e.key];if(d===undefined)return;e.preventDefault();if(d)set(+r.value+d);else box.onchange();show()};
+}
+$('MZ').oninput=drawMap;
+$('play').onclick=e=>{playing=!playing;e.target.textContent=tr(playing?'pause':'play')};
+$('reset').onclick=()=>t=0;
+const ICON={in:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>',out:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>'};
+const FS=[['fa',$('anim').closest('.card')],['fm',$('map').closest('.card')],['full',$('two')]];
+function syncFs(){
+  const cur=document.fullscreenElement,both=cur===$('two');
+  const paint=(b,on,label,tip)=>{b.innerHTML=ICON[on?'out':'in']+'<span></span>';b.lastChild.textContent=label;b.title=tip;b.setAttribute('aria-label',tip)};
+  for(const[id,el]of FS){
+    const b=$(id),on=cur===el,all=id==='full';
+    paint(b,on,tr(on?'exit':all?'both':'fs'),tr(on?'exit':all?'both':'enter'));
+    b.hidden=!document.fullscreenEnabled||(both&&!all);
+  }
+  paint($('exitBoth'),true,tr('exit'),tr('exit'));
+}
+async function toggleFs(el){
+  try{
+    const cur=document.fullscreenElement;
+    if(cur)await document.exitFullscreen();
+    if(cur!==el)await el.requestFullscreen();
+  }catch(e){syncFs()}
+}
+for(const[id,el]of FS)$(id).onclick=()=>toggleFs(el);
+$('exitBoth').onclick=()=>toggleFs($('two'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
+document.addEventListener('fullscreenchange',()=>{syncFs();requestAnimationFrame(drawMap)});
+$('anim').onpointermove=$('anim').onpointerdown=e=>{
+  let hit=-1,best=8;
+  for(let i=0;i<rings.length/3;i++){const d=Math.abs(Math.hypot(e.offsetX-rings[3*i],e.offsetY-rings[3*i+1])-rings[3*i+2]);if(d<best){best=d;hit=i}}
+  if(hit>=0){sel=hit;hint()}
+};
+new ResizeObserver(drawMap).observe($('map'));
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+setLang(lang);load(MAP);requestAnimationFrame(frame);
+</script></body></html>
